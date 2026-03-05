@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Dashboard</h1>
+    <a href="{{ url_for('main.create_invoice') }}" class="btn-primary">+ New Invoice</a>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Total Invoices</h3>
+        <p class="stat-value">{{ invoice_count }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Total Customers</h3>
+        <p class="stat-value">{{ customer_count }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Revenue</h3>
+        <p class="stat-value">₹{{ "%.2f"|format(total_revenue) }}</p>
+    </div>
+</div>
+{% endblock %}

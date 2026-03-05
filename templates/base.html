@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Generator - InvoiceGen</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <nav class="sidebar">
+            <div class="brand">
+                <h2>InvoiceGen</h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('main.index') }}"
+                        class="{{ 'active' if request.endpoint == 'main.index' else '' }}">Dashboard</a></li>
+                <li><a href="{{ url_for('main.customers') }}"
+                        class="{{ 'active' if 'customers' in request.endpoint else '' }}">Customers</a></li>
+                <li><a href="{{ url_for('main.products') }}"
+                        class="{{ 'active' if 'products' in request.endpoint else '' }}">Products</a></li>
+                <li><a href="{{ url_for('main.invoices') }}"
+                        class="{{ 'active' if 'invoices' in request.endpoint else '' }}">Invoices</a></li>
+                <li><a href="{{ url_for('main.company_details') }}"
+                        class="{{ 'active' if 'company' in request.endpoint else '' }}">Company Details</a></li>
+            </ul>
+            {% if session.get('user_name') %}
+            <div class="user-profile">
+                <div class="user-info">
+                    <strong>{{ session.get('user_name') }}</strong>
+                    <small>{{ session.get('user_email') }}</small>
+                </div>
+                <a href="{{ url_for('main.logout') }}" class="logout-btn">Logout</a>
+            </div>
+            {% endif %}
+        </nav>
+        <main class="content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+
+</html>

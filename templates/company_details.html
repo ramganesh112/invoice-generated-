@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Company Details</h1>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+{% for category, message in messages %}
+<div class="alert alert-{{ category }}">{{ message }}</div>
+{% endfor %}
+{% endif %}
+{% endwith %}
+
+<div class="form-container">
+    <form method="POST" action="{{ url_for('main.company_details') }}">
+        <div class="form-group">
+            <label for="company_name">Company Name</label>
+            <input type="text" id="company_name" name="company_name"
+                value="{{ user.get('company_name', 'InvoiceGen') }}" required placeholder="Enter your company name">
+        </div>
+
+        <div class="form-group">
+            <label for="company_address">Company Address</label>
+            <textarea id="company_address" name="company_address" rows="4" required
+                placeholder="Enter your company address">{{ user.get('company_address', '#45 Residency Road, Bangalore - 560025, Karnataka, India') }}</textarea>
+        </div>
+
+        <button type="submit" class="btn-primary">Save Company Details</button>
+        <a href="{{ url_for('main.index') }}" class="btn-secondary" style="margin-left: 10px;">Cancel</a>
+    </form>
+</div>
+
+<div class="card" style="margin-top: 30px;">
+    <div style="padding: 20px;">
+        <h3 style="margin-bottom: 15px;">Preview</h3>
+        <p style="margin-bottom: 5px;"><strong>{{ user.get('company_name', 'InvoiceGen') }}</strong></p>
+        <p style="color: #666; white-space: pre-line;">{{ user.get('company_address', '#45 Residency Road, Bangalore -
+            560025, Karnataka, India') }}</p>
+        <p style="margin-top: 15px; font-size: 14px; color: #888;">
+            <em>This information will appear on your invoices</em>
+        </p>
+    </div>
+</div>
+{% endblock %}

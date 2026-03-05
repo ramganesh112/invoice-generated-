@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1.5cm;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .header {
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .company-logo {
+            float: left;
+            width: 50%;
+        }
+
+        .company-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .invoice-header {
+            float: right;
+            text-align: right;
+        }
+
+        .invoice-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .invoice-type {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        .clear {
+            clear: both;
+        }
+
+        .bill-to {
+            margin-bottom: 30px;
+            float: left;
+            width: 50%;
+        }
+
+        .bill-to-title {
+            font-weight: bold;
+            font-size: 10px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+
+        .invoice-meta {
+            float: right;
+            width: 45%;
+            text-align: right;
+        }
+
+        .meta-row {
+            margin-bottom: 8px;
+        }
+
+        .meta-label {
+            color: #7f8c8d;
+            font-size: 10px;
+        }
+
+        .info-bar {
+            background-color: #34495e;
+            color: white;
+            padding: 15px;
+            margin: 30px 0;
+            border-radius: 4px;
+        }
+
+        .info-bar-item {
+            display: inline-block;
+            width: 24%;
+            vertical-align: top;
+        }
+
+        .info-bar-label {
+            font-size: 9px;
+            opacity: 0.9;
+            margin-bottom: 2px;
+        }
+
+        .info-bar-value {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            padding: 10px 8px;
+            text-align: left;
+            font-weight: bold;
+            font-size: 10px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .subtotal-section {
+            margin-top: 20px;
+            float: right;
+            width: 300px;
+        }
+
+        .subtotal-row {
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .subtotal-label {
+            float: left;
+        }
+
+        .subtotal-value {
+            float: right;
+        }
+
+        .total-row {
+            padding: 12px 0;
+            font-weight: bold;
+            font-size: 14px;
+            border-top: 2px solid #34495e;
+        }
+
+        .amount-in-words {
+            margin-top: 20px;
+            float: left;
+            width: 60%;
+            font-style: italic;
+            color: #666;
+        }
+
+        .signature-section {
+            margin-top: 80px;
+            text-align: right;
+        }
+
+        .signature-label {
+            font-size: 10px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .signature-img {
+            margin-bottom: 10px;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 15px 0;
+            border-top: 1px solid #dee2e6;
+            font-size: 9px;
+            color: #666;
+        }
+
+        .footer-item {
+            display: inline-block;
+            margin-right: 30px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="company-logo">
+            <div class="company-name">{{ company_name }}</div>
+        </div>
+        <div class="invoice-header">
+            <div class="invoice-number">Invoice #{{ invoice._id|string|truncate(8, true, '') }}</div>
+            <div class="invoice-type">Tax Invoice</div>
+        </div>
+        <div class="clear"></div>
+    </div>
+
+    <div class="bill-to">
+        <div class="bill-to-title">BILL TO</div>
+        <div>{{ invoice.customer_name }}</div>
+        <div>{{ invoice.get('customer_address', '123 MG Road, Koramangala, Bangalore - 560034, Karnataka, India') }}
+        </div>
+    </div>
+
+    <div class="invoice-meta">
+        <div class="meta-row">
+            <span class="meta-label">Issue date:</span>
+            <span>{{ invoice.created_at.strftime('%d/%m/%Y') }}</span>
+        </div>
+        <div class="meta-row">
+            <span class="meta-label">Due date:</span>
+            <span>{{ (invoice.created_at + timedelta(days=30)).strftime('%d/%m/%Y') if invoice.created_at else 'N/A'
+                }}</span>
+        </div>
+        <div class="meta-row">
+            <span class="meta-label">Reference:</span>
+            <span>{{ invoice._id|string|truncate(8, true, '') }}</span>
+        </div>
+    </div>
+    <div class="clear"></div>
+
+    <div class="info-bar">
+        <div class="info-bar-item">
+            <div class="info-bar-label">Invoice No.</div>
+            <div class="info-bar-value">{{ invoice._id|string|truncate(8, true, '') }}</div>
+        </div>
+        <div class="info-bar-item">
+            <div class="info-bar-label">Issue date</div>
+            <div class="info-bar-value">{{ invoice.created_at.strftime('%d/%m/%Y') }}</div>
+        </div>
+        <div class="info-bar-item">
+            <div class="info-bar-label">Due date</div>
+            <div class="info-bar-value">{{ (invoice.created_at + timedelta(days=30)).strftime('%d/%m/%Y') if
+                invoice.created_at else 'N/A' }}</div>
+        </div>
+        <div class="info-bar-item" style="text-align: right;">
+            <div class="info-bar-label">Total due (INR)</div>
+            <div class="info-bar-value">Rs. {{ "%.2f"|format(invoice.total_amount * 1.18) }}</div>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 50%;">Description</th>
+                <th class="text-center" style="width: 15%;">Quantity</th>
+                <th class="text-right" style="width: 17%;">Unit price (Rs)</th>
+                <th class="text-right" style="width: 18%;">Amount (Rs)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in invoice['items'] %}
+            <tr>
+                <td>{{ item['product_name'] }}</td>
+                <td class="text-center">{{ item['quantity'] }}</td>
+                <td class="text-right">{{ "%.2f"|format(item['price']) }}</td>
+                <td class="text-right">{{ "%.2f"|format(item['total']) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="amount-in-words">
+        <strong>Amount in Words:</strong><br>
+        {{ amount_in_words }} Rupees Only
+    </div>
+
+    <div class="subtotal-section">
+        <div class="subtotal-row">
+            <div class="subtotal-label">Subtotal:</div>
+            <div class="subtotal-value">Rs. {{ "%.2f"|format(invoice.total_amount) }}</div>
+            <div class="clear"></div>
+        </div>
+        <div class="subtotal-row">
+            <div class="subtotal-label">GST 18% from Rs. {{ "%.2f"|format(invoice.total_amount) }}</div>
+            <div class="subtotal-value">Rs. {{ "%.2f"|format(invoice.total_amount * 0.18) }}</div>
+            <div class="clear"></div>
+        </div>
+        <div class="total-row">
+            <div class="subtotal-label">Total (INR):</div>
+            <div class="subtotal-value">Rs. {{ "%.2f"|format(invoice.total_amount * 1.18) }}</div>
+            <div class="clear"></div>
+        </div>
+    </div>
+    <div class="clear"></div>
+
+    <div class="signature-section">
+        <div class="signature-label">Issued by, signature:</div>
+        <div class="signature-img">
+            <img src="/static/signature.png" style="width: 150px; height: auto;" alt="Signature">
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-item">📞 +91 9876543210</div>
+        <div class="footer-item">🌐 www.invoicegen.com</div>
+        <div class="footer-item">✉ contact@invoicegen.com</div>
+        <div style="float: right;">{{ company_name }}, {{ company_address }}</div>
+    </div>
+</body>
+
+</html>
